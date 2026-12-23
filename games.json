@@ -1,0 +1,47 @@
+{
+ "who": "w2",
+ "games": [
+  {
+   "id": "05-lift",
+   "number": 5,
+   "title": "Ліфт",
+   "tagline": "Кожен поверх має своє правило. Порушиш, і він тебе не відпустить",
+   "url": "https://myziura.github.io/igry-w2/05-lift/",
+   "cover": "https://myziura.github.io/igry-w2/05-lift/cover.jpg",
+   "trailer": null,
+   "trailerPoster": null,
+   "players": "2",
+   "minutes": 10,
+   "platform": "pc",
+   "updated": "2026-12-23"
+  },
+  {
+   "id": "14-auction",
+   "number": 14,
+   "title": "Аукціон коморок",
+   "tagline": "Зазирни в щілину, збреши другові, купи скарб",
+   "url": "https://myziura.github.io/igry-w2/14-auction/",
+   "cover": "https://myziura.github.io/igry-w2/14-auction/cover.jpg",
+   "trailer": "https://myziura.github.io/igry-w2/14-auction/trailer.mp4",
+   "trailerPoster": "https://myziura.github.io/igry-w2/14-auction/trailer.jpg",
+   "players": "2",
+   "minutes": 0,
+   "platform": "pc",
+   "updated": "2026-12-23"
+  },
+  {
+   "id": "16-mannequins",
+   "number": 16,
+   "title": "Манекени",
+   "tagline": "Не залишай їх без нагляду",
+   "url": "https://myziura.github.io/igry-w2/16-mannequins/",
+   "cover": "https://myziura.github.io/igry-w2/16-mannequins/cover.jpg",
+   "trailer": null,
+   "trailerPoster": null,
+   "players": "2",
+   "minutes": 15,
+   "platform": "pc",
+   "updated": "2026-12-23"
+  }
+ ]
+}

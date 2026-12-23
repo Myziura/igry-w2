@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Манекени</title>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<script>// старі посилання ведуть на github.io, а кімнати працюють лише на lightgames.org
+if(location.hostname==='myziura.github.io')location.replace('https://lightgames.org/pc/'+location.pathname.split('/').filter(Boolean)[1].replace(/^\d+-/,'')+'/'+location.search)</script>
+<style>
+:root{--bg:#0d131f;--ink:#f2f1ec;--accent:#ffb25a}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 18px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+canvas{display:block;outline:0;position:fixed;inset:0;width:100%;height:100%}
+#cover{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:var(--bg);background-size:cover;background-position:center;transition:opacity .5s;cursor:default}
+#cover.go{cursor:pointer}#cover.off{opacity:0;pointer-events:none}
+#cover h1{font-size:clamp(30px,5vw,58px);line-height:1.1;margin:0 0 26px;letter-spacing:-.01em;text-shadow:0 2px 24px var(--bg)}
+#bar{width:min(320px,70vw);height:6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 18%,transparent);margin:0 auto 14px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;border-radius:6px;background:var(--accent);transition:width .2s}
+#say{min-height:1.5em;opacity:.8;max-width:30em;margin:0 auto;padding:0 20px;text-shadow:0 1px 12px var(--bg)}
+.go #bar{visibility:hidden}.go #say{opacity:1;color:var(--accent);animation:p 1.6s ease-in-out infinite}
+@keyframes p{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.go #say{animation:none}}
+#cover{background-image:linear-gradient(#0006,#0006),url(cover.jpg)}</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="cover"><div><h1 id="name">Манекени</h1><div id="bar"><i></i></div><div id="say">Завантажуємо…</div></div></div>
+<script>window.KIT_BUILD={"engine": "../engine/godot-3f89e6c3", "engineSize": 32012415, "pck": "game-97b8f061.pck.gz", "pckSize": 46032109, "gz": true, "music": ["mall1", "mall2", "mall3", "menu", "night"], "musicDir": "music/", "net": "../net.json"}</script>
+<script>
+const KIT=window.KIT_BUILD||{engine:'index',pck:'index.pck',gz:false,music:[],musicDir:'music/',net:''};
+// Вікно у фоні: браузер зупиняє кадри, і друг не може зайти, поки хост надсилає посилання. Таймер у Worker не присипляється, він і веде гру далі (20 кадрів на секунду).
+(()=>{const raf=requestAnimationFrame.bind(window),caf=cancelAnimationFrame.bind(window),q=new Map();let id=0,w=null;
+ const run=(k,t)=>{const e=q.get(k);if(!e)return;q.delete(k);if(e.n)caf(e.n);e.cb(t)};
+ const native=(k,e)=>{e.n=raf(t=>{e.n=0;run(k,t)})};
+ window.requestAnimationFrame=cb=>{const k=++id,e={cb,n:0};q.set(k,e);if(!document.hidden)native(k,e);return k};
+ window.cancelAnimationFrame=k=>{const e=q.get(k);if(e){if(e.n)caf(e.n);q.delete(k)}};
+ const sync=()=>{if(document.hidden){if(!w){w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'])));w.onmessage=()=>{if(!document.hidden)return;const t=performance.now();for(const k of [...q.keys()])run(k,t)}}}
+  else{if(w){w.terminate();w=null}for(const[k,e]of q)if(!e.n)native(k,e)}};
+ document.addEventListener('visibilitychange',sync);sync()})();
+// Звук: браузер дозволяє його після першого кліку, тоді ж будимо і Godot, і музику.
+const ACs=[];for(const n of['AudioContext','webkitAudioContext']){const C=window[n];if(C)window[n]=class extends C{constructor(...a){super(...a);ACs.push(this)}}}
+const KitMusic={v:{music:.5,ambient:.8},on:false,ch:{},
+ vol(m,a){this.v.music=m;this.v.ambient=a;for(const c in this.ch)for(const t of this.ch[c])t.el.volume=Math.min(1,t.k*this.v[c])},
+ play(c,n,fade){const L=this.ch[c]||(this.ch[c]=[]);for(const t of L)t.to=0,t.f=fade;if(n&&KIT.music.includes(n)){let t=L.find(t=>t.n===n);if(!t){const el=new Audio(KIT.musicDir+n+'.mp3');el.loop=true;el.volume=0;t={n,el,k:0};L.push(t);if(this.on)el.play().catch(()=>{})}t.to=1;t.f=fade}
+  if(!this.tm)this.tm=setInterval(()=>this.step(),50)},
+ step(){let busy=false;for(const c in this.ch){this.ch[c]=this.ch[c].filter(t=>{if(t.k!==t.to){busy=true;const d=.05/Math.max(t.f,.05);t.k=t.k<t.to?Math.min(t.to,t.k+d):Math.max(t.to,t.k-d);t.el.volume=Math.min(1,t.k*this.v[c])}if(t.k<=0&&t.to===0){t.el.pause();t.el.src='';return false}return true})}if(!busy){clearInterval(this.tm);this.tm=0}},
+ wake(){this.on=true;for(const c in this.ch)for(const t of this.ch[c])t.el.play().catch(()=>{})}};
+window.KitMusic=KitMusic; // const сам не стає властивістю window, а гра кличе саме її
+function KitCopy(t){const old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)prompt('Скопіюй посилання:',t);document.getElementById('canvas').focus()};
+ navigator.clipboard?navigator.clipboard.writeText(t).catch(old):old()}
+const $=i=>document.getElementById(i),auto=new URLSearchParams(location.search).get('autotest');
+const fail=t=>{$('cover').className='';$('cover').style.pointerEvents='auto';$('bar').style.display='none';$('say').textContent=t};
+let started=false;
+function wake(){ACs.forEach(a=>a.resume&&a.resume());KitMusic.wake()}
+function KitReady(){const c=$('cover');if(started)return;started=true;if(auto){c.className='off';wake();return}
+ c.className='go';$('say').textContent='Натисни, щоб почати';
+ const go=()=>{if(c.className!=='go')return;c.className='off';wake();$('canvas').focus();removeEventListener('keydown',go)};c.addEventListener('click',go);addEventListener('keydown',go)}
+addEventListener('pointerdown',()=>{if(KitMusic.on||auto)wake()});
+</script>
+<script>window.KIT_SCRIPT=1</script>
+<script src="../engine/godot-3f89e6c3.js"></script>
+<script>
+const CFG={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":74659452,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+(async()=>{
+ const miss=Engine.getMissingFeatures({threads:false});
+ if(miss.length)return fail(/WebGL/.test(miss.join())?'Цей браузер не вміє WebGL 2. Відкрий гру в Chrome на комп’ютері.':'Гра працює лише за адресою https. '+miss.join('; '));
+ if(KIT.net)try{window.KIT_NET=await(await fetch(KIT.net,{cache:'no-cache'})).json()}catch(e){}
+ const got={e:0,p:0},all={e:KIT.engineSize||CFG.fileSizes[KIT.engine+'.wasm']||38e6,p:KIT.pckSize||CFG.fileSizes['index.pck']||1e6};
+ const show=()=>{const k=Math.min(1,(got.e+got.p)/(all.e+all.p));$('bar').firstChild.style.width=(k*100)+'%';$('say').textContent=k<1?'Завантажуємо… '+Math.round(k*100)+'%':'Готуємо гру…'};
+ CFG.executable=KIT.engine;CFG.onProgress=c=>{got.e=Math.min(c,all.e);show()};CFG.canvas=$('canvas');CFG.onPrint=(...a)=>console.log(...a);
+ const engine=new Engine(CFG);
+ const pack=async()=>{const r=await fetch(KIT.pck);if(!r.ok)throw Error('не завантажився файл гри ('+r.status+')');
+  let s=r.body.pipeThrough(new TransformStream({transform(c,o){got.p+=c.length;show();o.enqueue(c)}}));if(KIT.gz)s=s.pipeThrough(new DecompressionStream('gzip'));
+  const buf=await new Response(s).arrayBuffer();got.p=all.p;show();return engine.preloadFile(buf,'game.pck')};
+ try{await Promise.all([engine.init(KIT.engine).then(()=>{got.e=all.e;show()}),pack()]);await engine.start({args:['--main-pack','game.pck'],canvas:$('canvas'),onPrint:CFG.onPrint,canvasResizePolicy:2,focusCanvas:true,executable:KIT.engine})}
+ catch(e){console.error(e);fail('Гра не завантажилась. Перевір інтернет і онови сторінку. '+(e.message||e))}
+})();
+</script>
+</body>
+</html>
+
